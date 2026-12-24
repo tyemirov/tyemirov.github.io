@@ -43,11 +43,7 @@ mprlab_resources:
             enabled: true
         defaults:
             timeouts:
-                completion: 30m
-                readiness: 2m
                 request: 15s
-                shutdown: 5s
-                startup: 30s
         observations:
             http:
                 - expected_status: 200
@@ -111,26 +107,17 @@ mprlab_resources:
         private_inputs:
             operations: []
     owner: tyemirov-site
-    publications:
-        ghcr:
-            images:
-                - artifact: gallery-service
-                  id: gallery-service
-                  repository: ghcr.io/tyemirov/personal-site-gallery
-                - artifact: music-service
-                  id: music-service
-                  repository: ghcr.io/tyemirov/personal-site-music
-        github_pages:
-            sites:
-                - artifact: website
-                  branch: gh-pages
-                  domain: tyemirov.net
-                  id: website
-                  marker:
-                    path: /.mprlab-release.json
-                  repository: tyemirov/tyemirov.github.io
     release:
         scheme: semver
+    resources:
+        ghcr:
+            repositories:
+                - existing:
+                    repository: ghcr.io/tyemirov/personal-site-gallery
+                  id: gallery-service
+                - existing:
+                    repository: ghcr.io/tyemirov/personal-site-music
+                  id: music-service
     targets:
         access:
             hosts:
@@ -183,7 +170,9 @@ mprlab_resources:
                           name: GALLERY_TAUTH_SIGNING_KEY
                       id: api
                       image:
-                        publication: gallery-service
+                        artifact: gallery-service
+                        binding: gallery-service
+                        registry: gallery-service
                       mounts:
                         - target: /data
                           volume: data
@@ -241,7 +230,9 @@ mprlab_resources:
                           version: 1
                       id: stream
                       image:
-                        publication: music-service
+                        artifact: music-service
+                        binding: music-service
+                        registry: music-service
                       placement:
                         cardinality: one
                         group: computercat
@@ -254,7 +245,14 @@ mprlab_resources:
         github_pages:
             sites:
                 - id: website
-                  publication: website
+                  snapshot:
+                    artifact: website
+                    binding: website
+                    branch: gh-pages
+                    domain: tyemirov.net
+                    marker:
+                        path: /.mprlab-release.json
+                    repository: tyemirov/tyemirov.github.io
                   url: https://tyemirov.net/
         ingress:
             caddy:

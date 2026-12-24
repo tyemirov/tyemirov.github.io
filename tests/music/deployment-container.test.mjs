@@ -14,8 +14,7 @@ test("the declared music image serves every recording without a volume after con
   const project = manifest.targets.docker_compose.projects.find(({ id }) => id === "music");
   const service = project.services.find(({ id }) => id === "stream");
   assert.equal(service.mounts, undefined, "The production service must use the audio in its image.");
-  const publication = manifest.publications.ghcr.images.find(({ id }) => id === service.image.publication);
-  const build = manifest.artifacts.container_images.find(({ id }) => id === publication.artifact).build;
+  const build = manifest.artifacts.container_images.find(({ id }) => id === service.image.artifact).build;
   const readiness = service.endpoints.find(({ id }) => id === service.readiness.endpoint);
   assert.ok(Array.isArray(service.command), "Container commands must remain ordered lists.");
   const image = `music-deployment:b010-${process.pid}`;
