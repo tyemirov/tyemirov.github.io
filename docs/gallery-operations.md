@@ -10,11 +10,11 @@ Site design approval does not establish live provider acceptance.
 
 ## Pending Operations
 
-- Verify the production Google, TAuth, PayPal, and Pinguin configuration.
+- Verify the production Google, TAuth, PayPal, and Pingwin configuration.
 - Verify the exact website origin in the Google provider configuration.
 - Complete a PayPal sandbox purchase through the gallery.
 - Verify the payment event, purchased file bytes, link expiry, access renewal, and refund revocation.
-- Qualify actual receipt delivery through Pinguin and the selected sender.
+- Qualify actual receipt delivery through Pingwin and the selected sender.
 - Confirm the sale masters, prices, license, refund terms, and support address.
 - Create a sealed release that includes the gallery service and website artifacts.
 - Complete the operator-controlled publication and deployment.

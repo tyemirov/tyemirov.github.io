@@ -71,10 +71,11 @@ jobs:
 
       - name: Run make ci in the CI container
         env:
-          MPRLAB_GATEWAY_CI_DIGEST: sha256:abb5dd93055db076b685c5c49829d7287e90415246467afb48f9fd3db21f6d1a
+          FWD_VERSION: ${{ vars.FWD_VERSION }}
+          FWD_CI_DIGEST: sha256:${{ vars.FWD_ARCHIVE_SHA256 }}
         run: |
           make music-ci-archive MUSIC_CI_TARGET=ci \
-            MPRLAB_GATEWAY_CI_ARCHIVE="$HOME/.cache/tyemirov-site-ci/mprlab-gateway-v8.0.1-linux-amd64.tar.gz"
+            FWD_CI_ARCHIVE="$HOME/.cache/tyemirov-site-ci/fwd-${FWD_VERSION}-linux-amd64.tar.gz"
 
       - name: Restore CI result ownership
         if: ${{ always() }}

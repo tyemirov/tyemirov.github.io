@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 
 const applicationSource = resolve(".");
 const sourceBranch = "master";
-const gatewayCommand = process.env.MPRLAB_GATEWAY_EXECUTABLE || "mprlab-gateway";
+const gatewayCommand = process.env.FWD_EXECUTABLE || "fwd";
 const run = (program, args, cwd, env = {}) => spawnSync(program, args, { cwd, env: { ...process.env, ...env }, encoding: "utf8", timeout: 180000, maxBuffer: 8000000 });
 function success(result) { assert.equal(result.status, 0, (result.stderr + result.stdout).slice(-6000)); return result.stdout; }
 
@@ -42,6 +42,20 @@ test("the CI bootstrap preserves an existing selected environment file", async (
   }
 });
 
+test("each lifecycle target delegates to fwd with the application root", async () => {
+  const directory = await realpath(await mkdtemp(join(tmpdir(), "music-fwd-")));
+  try {
+    success(run("git", ["init", "-q"], directory));
+    await copyFile(join(applicationSource, "Makefile"), join(directory, "Makefile"));
+    for (const phase of ["release", "publish", "deploy"]) {
+      const result = run("make", ["--no-print-directory", phase, "FWD_EXECUTABLE=/bin/echo"], directory, { PATH: "/usr/bin:/bin" });
+      assert.equal(success(result).trim(), `${phase} --app-root ${directory}`);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 describe("the selected application Gateway contract", { concurrency: false }, () => {
   let directory, application, gateway, gatewayEnvironment, operatorRoot;
   const gallerySigningFixture = "gallery-lifecycle-fixture-signing-key-not-for-production";
@@ -58,7 +72,7 @@ describe("the selected application Gateway contract", { concurrency: false }, ()
     gateway = await realpath(success(run("sh", ["-c", 'command -v "$1"', "gateway", gatewayCommand], directory)).trim());
     const gatewayIdentity = JSON.parse(success(run(gateway, ["version", "--json"], directory)));
     const versionRoot = resolve(dirname(gateway), "../..");
-    assert.equal(gateway, join(versionRoot, "runtime/bin/mprlab-gateway"), "select the physical packaged Gateway executable");
+    assert.equal(gateway, join(versionRoot, "runtime/bin/fwd"), "select the physical packaged Gateway executable");
     assert.equal(basename(versionRoot), gatewayIdentity.platform);
     assert.equal(basename(dirname(versionRoot)), gatewayIdentity.version);
     const providerBin = join(directory, "provider-bin");
@@ -82,8 +96,8 @@ describe("the selected application Gateway contract", { concurrency: false }, ()
       process.exit(0);
     `);
     gatewayEnvironment = {
-      MPRLAB_GATEWAY_OPERATOR_ROOT: operatorRoot,
-      MPRLAB_GATEWAY_EXECUTABLE: gateway,
+      FWD_OPERATOR_ROOT: operatorRoot,
+      FWD_EXECUTABLE: gateway,
       PATH: `${providerBin}:${process.env.PATH}`,
       NODE_OPTIONS: `--require=${providerFixture}`,
     };
@@ -117,18 +131,18 @@ describe("the selected application Gateway contract", { concurrency: false }, ()
       catch (error) { if (error.code !== "ENOENT") throw error; }
     }
     await initialize(application, join(directory, "application-origin.git"), "git@github.com:tyemirov/tyemirov.github.io.git");
-    await writeFile(join(application, ".mprlab/deploy/.env"), `GALLERY_TAUTH_SIGNING_KEY=${gallerySigningFixture}\nGALLERY_GOOGLE_WEB_CLIENT_ID=fixture.apps.googleusercontent.com\nDEPLOY_SUDO_PASSWORD_TUTOSH=lifecycle-fixture-sudo-not-for-production\nDEPLOY_SUDO_PASSWORD_COMPUTERCAT=lifecycle-fixture-compute-sudo-not-for-production\nMPRLAB_TAUTH_MANAGEMENT_URL=http://127.0.0.1:9\nMPRLAB_TAUTH_PROVISIONING_CREDENTIALS='{"tyemirov-site":{"gallery-auth":"tauthp_fixture"}}'\n`);
+    await writeFile(join(application, ".mprlab/deploy/.env"), `GALLERY_TAUTH_SIGNING_KEY=${gallerySigningFixture}\nGALLERY_GOOGLE_WEB_CLIENT_ID=fixture.apps.googleusercontent.com\nDEPLOY_SUDO_PASSWORD_TUTOSH=lifecycle-fixture-sudo-not-for-production\nMPRLAB_TAUTH_MANAGEMENT_URL=http://127.0.0.1:9\nMPRLAB_TAUTH_PROVISIONING_CREDENTIALS='{"tyemirov-site":{"gallery-auth":"tauthp_fixture"}}'\n`);
   }, { timeout: 360000 });
 
   test("all public lifecycle commands reject non-default source and a missing runtime", { timeout: 360000 }, () => {
     success(run("git", ["switch", "-qc", "feature/source-rejection"], application));
     try {
       for (const phase of ["release", "publish", "deploy"]) {
-        const rejected = run("make", ["--no-print-directory", phase, `MPRLAB_GATEWAY_EXECUTABLE=${gateway}`], application, gatewayEnvironment);
+        const rejected = run("make", ["--no-print-directory", phase, `FWD_EXECUTABLE=${gateway}`], application, gatewayEnvironment);
         assert.notEqual(rejected.status, 0);
         assert.ok((rejected.stderr + rejected.stdout).includes(`repository lifecycle source must be on default branch ${sourceBranch}`), rejected.stderr + rejected.stdout);
         const missing = join(directory, "missing-gateway");
-        const unavailable = run("make", ["--no-print-directory", phase, `MPRLAB_GATEWAY_EXECUTABLE=${missing}`], application, gatewayEnvironment);
+        const unavailable = run("make", ["--no-print-directory", phase, `FWD_EXECUTABLE=${missing}`], application, gatewayEnvironment);
         assert.notEqual(unavailable.status, 0);
         assert.ok((unavailable.stderr + unavailable.stdout).includes(`Gateway runtime is unavailable: ${missing}`));
       }

@@ -9,7 +9,7 @@ import { createHmac } from "node:crypto";
 import { assertReleaseArtifacts, serviceImages } from "./release-contract.mjs";
 import { publishCatalog, validateSourceCatalog } from "../../assets/js/catalog.js";
 
-const application = "/selected-app", gateway = "/mprlab-gateway", evidence = "/evidence";
+const application = "/selected-app", gateway = "/fwd", evidence = "/evidence";
 const runtime = "/tmp/music-deployment-qualification";
 const galleryVolume = "tyemirov-site-gallery-data";
 const gallerySigningKey = "gallery-deployment-fixture-signing-key-never-production";

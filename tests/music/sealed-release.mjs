@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { assertReleaseArtifacts } from "./release-contract.mjs";
 
-const application = "/workspace", gateway = "/mprlab-gateway", evidence = "/evidence";
+const application = "/workspace", gateway = "/fwd", evidence = "/evidence";
 const builder = "music-release-qualification";
 function run(program, args, cwd = application, options = {}) {
   const result = spawnSync(program, args, { cwd, encoding: "utf8", timeout: 900000, maxBuffer: 16000000, ...options });

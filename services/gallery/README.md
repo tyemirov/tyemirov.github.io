@@ -212,17 +212,17 @@ The queue remains in SQLite when receipt processing is disabled.
 Email delivery failures do not cancel the purchase or remove file access.
 Orders with revoked access do not start new receipt attempts.
 
-A separate background worker sends receipts through Pinguin and examines their status.
+A separate background worker sends receipts through Pingwin and examines their status.
 The worker starts at service startup and examines due records every thirty seconds.
 Each attempt has a thirty-second limit and a persistent one-minute retry schedule.
-After Pinguin accepts a notification, subsequent attempts use its stored ID to read the status.
+After Pingwin accepts a notification, subsequent attempts use its stored ID to read the status.
 A `SENT` result ends processing for that receipt.
 An `ERRORED` result permits a new notification after the next retry interval.
 
 An unknown or cancelled notification requires review and keeps its ID.
 The private order response contains `receipt: null` before verified completion creates a receipt.
 After receipt creation, `receipt.status` contains `pending`, `queued`, `sent`, or `attention`.
-Service shutdown cancels active Pinguin requests before the database closes.
+Service shutdown cancels active Pingwin requests before the database closes.
 Provider error logs contain status codes, not provider response text or buyer content.
 
 The receipt contains the purchase snapshot, an order-page link, and a separate access code.
@@ -230,11 +230,11 @@ The URL contains no secret.
 The buyer must enter the code on the order page.
 The buyer order page accepts the order access secret and shows the stored purchase.
 
-The current Pinguin contract has no request idempotency key for notification creation.
+The current Pingwin contract has no request idempotency key for notification creation.
 If a notification response is lost, another attempt can send the same receipt again.
 This limitation cannot create another payment or entitlement.
 The integration uses the released generated gRPC client so submission and status requests accept the worker context.
-The API key identifies the Pinguin tenant without a separate tenant field.
+The API key identifies the Pingwin tenant without a separate tenant field.
 
 ## Database Backup and Restoration
 
@@ -311,7 +311,7 @@ The root README defines the local ports, commands, and private storage paths.
 
 ### Local Mail Sink
 
-The `gallery-mail` container implements the published Pinguin gRPC interface for local receipt tests.
+The `gallery-mail` container implements the published Pingwin gRPC interface for local receipt tests.
 It accepts immediate email receipts and stores them in SQLite before it returns `SENT`.
 It does not send external email.
 It rejects SMS, scheduled messages, attachments, and incomplete receipt fields.
@@ -411,11 +411,11 @@ To enable receipt processing, supply these flags:
 
 Supply `GALLERY_PINGUIN_API_KEY` through the private process environment.
 The executable rejects an enabled receipt configuration without the address or API key.
-The gRPC connection uses the private network without transport encryption, as in the released Pinguin client.
-Pinguin owns the SMTP credentials, sender identity, and email delivery.
+The gRPC connection uses the private network without transport encryption, as in the released Pingwin client.
+Pingwin owns the SMTP credentials, sender identity, and email delivery.
 The gallery does not accept SMTP configuration.
 The tests use a local gRPC mail sink and do not send external email.
-Production Pinguin configuration and SMTP acceptance remain open.
+Production Pingwin configuration and SMTP acceptance remain open.
 
 The public directory must contain the current `data/site.json` and referenced gallery images.
 The service uses that catalog to initialize a new draft.

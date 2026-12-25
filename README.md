@@ -130,7 +130,7 @@ The gallery API rejects missing or invalid signing configuration.
 The environment file is optional during Compose parsing so `make down` can stop an uninitialized project.
 
 The local gallery uses `--payments=paypal` and `--receipts=pinguin` with the local provider implementations.
-The `gallery-mail` service records receipts through the Pinguin gRPC interface without external email delivery.
+The `gallery-mail` service records receipts through the Pingwin gRPC interface without external email delivery.
 Studio is available at `/gallery/studio/` through the shared authentication components.
 The local TAuth service uses the retained development key and its own database volume.
 F002 still requires live provider qualification and internal browser review.
@@ -211,7 +211,7 @@ make music-container-test
 
 The first command runs `make ci` in Linux with managed headless browsers and muted audio.
 The lifecycle test uses the installed Gateway runtime with a temporary operator inventory and local Git origins.
-The CI container installs the published Gateway version selected by `MPRLAB_GATEWAY_CI_VERSION`.
+Export `FWD_VERSION` with the [published fwd release tag](docs/ci.md#fwd-updates) before starting the CI container.
 Use `make music-ci-container MUSIC_CI_TARGET=lifecycle-contract-test` for the focused Gateway test.
 Separate host, release, publication, and deployment qualification tools still use Gateway source.
 The second command builds the actual Pages and media images and verifies their public behavior.
@@ -232,12 +232,12 @@ After production prerequisites pass, the operator runs:
 make release && make publish && make deploy
 ```
 
-These commands use the installed `mprlab-gateway` runtime.
+These commands use the installed `fwd` runtime.
 Each target supplies the application Git root through `--app-root`.
-Use `MPRLAB_GATEWAY_EXECUTABLE` to select an installed command by its absolute path.
+Use `FWD_EXECUTABLE` to select an installed command by its absolute path.
 If the command is unavailable, the target stops with an installation error.
-Gateway inventory and private config use `MPRLAB_GATEWAY_OPERATOR_ROOT`, which defaults to `$HOME/.config/mprlab-gateway`.
-Install the runtime with the [Gateway installation procedure](https://github.com/MarcoPoloResearchLab/mprlab-gateway/blob/master/docs/runtime-installation.md).
+Gateway inventory and private config use `FWD_OPERATOR_ROOT`, which defaults to `$HOME/.config/fwd`.
+Install the runtime with the [fwd installation procedure](https://github.com/MarcoPoloResearchLab/fwd/blob/master/docs/runtime-installation.md).
 The [validation record](docs/private-hls-validation.md) identifies completed checks and remaining production prerequisites.
 
 ## Site Redesign
