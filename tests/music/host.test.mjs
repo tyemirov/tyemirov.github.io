@@ -32,7 +32,7 @@ test("Gateway creates a retained volume and the declared AMD64 music service use
   assert.ok(process.env.ANSIBLE_PLAYBOOK, "Set ANSIBLE_PLAYBOOK to the Gateway toolchain");
   assert.ok(process.env.MUSIC_QUALIFICATION_GATEWAY_ROOT, "Set MUSIC_QUALIFICATION_GATEWAY_ROOT to the installed runtime directory");
   const gateway = resolve(process.env.MUSIC_QUALIFICATION_GATEWAY_ROOT);
-  const runtime = JSON.parse(success(run(join(gateway, "bin/mprlab-gateway"), ["runtime-inspect", "--root", gateway])));
+  const runtime = JSON.parse(success(run(join(gateway, "bin/fwd"), ["runtime-inspect", "--root", gateway])));
   const gatewayIdentity = { version: runtime.version, sourceCommit: runtime.source_commit, contractDigest: runtime.contract_digest };
   const ssh = (command, input) => run("ssh", ["-F", config, host, command], { input });
   const remoteDocker = (args, input) => ssh(["docker", ...args].map(quote).join(" "), input);

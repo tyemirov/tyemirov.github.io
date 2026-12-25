@@ -6,7 +6,8 @@ The [validation record](private-hls-validation.md) separates local evidence from
 
 ## Local Validation
 
-For headless Linux CI, use Docker and GitHub CLI access to the Gateway release assets.
+For headless Linux CI, use Docker and GitHub CLI access to the `fwd` release assets.
+Export `FWD_VERSION` with the exact published release tag.
 Run these commands from the repository root:
 
 ```bash
@@ -18,7 +19,7 @@ The CI target includes package, HTTP, artifact, catalog, browser, load-command, 
 The container builds pin the toolchain and browser images.
 The service container test selects the declared `linux/amd64` production architecture.
 The lifecycle fixture uses the installed Gateway runtime and a temporary operator inventory with local Git origins.
-The CI container installs the published version selected by `MPRLAB_GATEWAY_CI_VERSION` in the Makefile.
+The CI container installs the selected `fwd` release.
 Use `make music-ci-container MUSIC_CI_TARGET=lifecycle-contract-test` for the focused Gateway test.
 Its plans and source checks make no production changes.
 
@@ -30,8 +31,8 @@ npx playwright install --with-deps chromium firefox webkit
 make ci
 ```
 
-Install `mprlab-gateway` before native CI.
-Use `MPRLAB_GATEWAY_EXECUTABLE` to select an installed command by its absolute path.
+Install `fwd` before native CI.
+Use `FWD_EXECUTABLE` to select an installed command by its absolute path.
 Separate host qualification tools use `ANSIBLE_PLAYBOOK`, `ANSIBLE_INVENTORY_BIN`, and a Gateway source checkout.
 The package tests use FFmpeg and FFprobe 8.1.2 in the CI container.
 Native tests use version 9.0.2.
@@ -91,8 +92,8 @@ For the current Lima qualification host, run:
 ```bash
 export MUSIC_QUALIFICATION_SSH_CONFIG="$(limactl list mprlab-semantic-qualification --format '{{.SSHConfigFile}}')"
 export MUSIC_QUALIFICATION_HOST=lima-mprlab-semantic-qualification
-export MUSIC_QUALIFICATION_GATEWAY_ROOT="$HOME/.local/share/mprlab-gateway/releases/v4.2.0/darwin-arm64/runtime"
-export ANSIBLE_PLAYBOOK="$HOME/.local/share/mprlab-gateway/releases/v4.2.0/darwin-arm64/toolchain/bin/ansible-playbook"
+export MUSIC_QUALIFICATION_GATEWAY_ROOT="$HOME/.local/share/fwd/releases/${FWD_VERSION:?}/darwin-arm64/runtime"
+export ANSIBLE_PLAYBOOK="$HOME/.local/share/fwd/releases/${FWD_VERSION:?}/darwin-arm64/toolchain/bin/ansible-playbook"
 make music-host-test
 ```
 

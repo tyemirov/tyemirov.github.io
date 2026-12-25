@@ -25,18 +25,18 @@ ENVIRONMENT
 )
 gateway_environment_owned=true
 tar -xzf /gateway-runtime.tar.gz -C "$gateway_seed"
-"$gateway_seed/bin/mprlab-gateway" install --version "$MPRLAB_GATEWAY_CI_VERSION" --archive /gateway-runtime.tar.gz --repo-root "$(git rev-parse --show-toplevel)" \
+"$gateway_seed/bin/fwd" install --version "$FWD_VERSION" --archive /gateway-runtime.tar.gz --repo-root "$(git rev-parse --show-toplevel)" \
   --install-root "$gateway_install/install" --bin-root "$gateway_install/bin" --cache-root "$gateway_install/cache" > "$gateway_install/identity.json"
-MPRLAB_GATEWAY_EXECUTABLE="$(node --input-type=module - "$gateway_install/identity.json" "$gateway_install/install" <<'IDENTITY'
+FWD_EXECUTABLE="$(node --input-type=module - "$gateway_install/identity.json" "$gateway_install/install" <<'IDENTITY'
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const identity = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-assert.equal(identity.version, process.env.MPRLAB_GATEWAY_CI_VERSION);
+assert.equal(identity.version, process.env.FWD_VERSION);
 assert.match(identity.platform, /^linux-(amd64|arm64)$/);
-process.stdout.write(join(process.argv[3], 'releases', identity.version, identity.platform, 'runtime/bin/mprlab-gateway'));
+process.stdout.write(join(process.argv[3], 'releases', identity.version, identity.platform, 'runtime/bin/fwd'));
 IDENTITY
 )"
-export MPRLAB_GATEWAY_EXECUTABLE
+export FWD_EXECUTABLE
 export PATH="$gateway_install/bin:$PATH"
 make "${1:-ci}"

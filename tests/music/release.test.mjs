@@ -39,7 +39,7 @@ test("the real application release seals its actual artifacts and reuses them on
     const evidence = join(root, "output/playwright/release"); await mkdir(evidence, { recursive: true });
     await mkdir(join(evidence, "ci"), { recursive: true });
     const bundle = join(directory, "gateway.bundle");
-    run("git", ["-C", "../mprlab-gateway", "bundle", "create", bundle, "HEAD"]);
+    run("git", ["-C", "../fwd", "bundle", "create", bundle, "HEAD"]);
     run("docker", ["build", "-q", "-t", "music-ci:local", "-f", "tests/music/Dockerfile.ci", "."]);
     ownsController = true;
     run("docker", ["run", "--rm", "--name", container, "--init", "--shm-size=1g", ...controllerNetwork,

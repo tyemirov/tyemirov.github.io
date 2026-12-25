@@ -1,9 +1,8 @@
 .DEFAULT_GOAL := ci
 PAGES_DIST_DIR ?= $(CURDIR)/.pages-dist
-MPRLAB_GATEWAY_CI_VERSION := v8.0.1
 MUSIC_CI_TARGET ?= ci
-ANSIBLE_PLAYBOOK ?= $(abspath ../mprlab-gateway/.venv/bin/ansible-playbook)
-ANSIBLE_INVENTORY_BIN ?= $(abspath ../mprlab-gateway/.venv/bin/ansible-inventory)
+ANSIBLE_PLAYBOOK ?= $(abspath ../fwd/.venv/bin/ansible-playbook)
+ANSIBLE_INVENTORY_BIN ?= $(abspath ../fwd/.venv/bin/ansible-inventory)
 UP_PORT ?= 8080
 API_PORT ?= 8082
 PAYMENT_PORT ?= 8446
@@ -34,7 +33,7 @@ local-shutdown-test:
 
 .PHONY: lifecycle-contract-test
 lifecycle-contract-test:
-	@MPRLAB_GATEWAY_EXECUTABLE="$(MPRLAB_GATEWAY_EXECUTABLE)" node --test tests/music/lifecycle.test.mjs
+	@FWD_EXECUTABLE="$(FWD_EXECUTABLE)" node --test tests/music/lifecycle.test.mjs
 
 .PHONY: ci pages-build loopaware-site-id-test release publish deploy
 
@@ -90,28 +89,32 @@ music-deployment-test:
 music-artifact-test:
 	@node --test tests/music/artifact.test.mjs
 
-music-ci-container:
+.PHONY: require-fwd-version
+require-fwd-version:
+	@printf '%s\n' "$$FWD_VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$$' || { echo "Set FWD_VERSION to an exact release tag" >&2; exit 2; }
+
+music-ci-container: require-fwd-version
 	@set -eu; \
 	gateway_download="$$(mktemp -d)"; \
 	trap 'rm -rf "$$gateway_download"' EXIT; \
-	gateway_asset="mprlab-gateway-$(MPRLAB_GATEWAY_CI_VERSION)-$$(docker version --format '{{.Server.Os}}-{{.Server.Arch}}').tar.gz"; \
-	gh release download "$(MPRLAB_GATEWAY_CI_VERSION)" --repo MarcoPoloResearchLab/mprlab-gateway --pattern "$$gateway_asset" --dir "$$gateway_download"; \
-	gateway_digest="$$(gh api "repos/MarcoPoloResearchLab/mprlab-gateway/releases/tags/$(MPRLAB_GATEWAY_CI_VERSION)" --jq ".assets[] | select(.name == \"$$gateway_asset\") | .digest")"; \
-	$(MAKE) music-ci-archive MPRLAB_GATEWAY_CI_ARCHIVE="$$gateway_download/$$gateway_asset" MPRLAB_GATEWAY_CI_DIGEST="$$gateway_digest"
+	gateway_asset="fwd-$(FWD_VERSION)-$$(docker version --format '{{.Server.Os}}-{{.Server.Arch}}').tar.gz"; \
+	gh release download "$(FWD_VERSION)" --repo MarcoPoloResearchLab/fwd --pattern "$$gateway_asset" --dir "$$gateway_download"; \
+	gateway_digest="$$(gh api "repos/MarcoPoloResearchLab/fwd/releases/tags/$(FWD_VERSION)" --jq ".assets[] | select(.name == \"$$gateway_asset\") | .digest")"; \
+	$(MAKE) music-ci-archive FWD_CI_ARCHIVE="$$gateway_download/$$gateway_asset" FWD_CI_DIGEST="$$gateway_digest"
 
 .PHONY: music-ci-archive
-music-ci-archive:
-	@test -n "$(MPRLAB_GATEWAY_CI_ARCHIVE)" || { echo "MPRLAB_GATEWAY_CI_ARCHIVE is required" >&2; exit 2; }
-	@test -n "$(MPRLAB_GATEWAY_CI_DIGEST)" || { echo "MPRLAB_GATEWAY_CI_DIGEST is required" >&2; exit 2; }
+music-ci-archive: require-fwd-version
+	@test -n "$(FWD_CI_ARCHIVE)" || { echo "FWD_CI_ARCHIVE is required" >&2; exit 2; }
+	@test -n "$(FWD_CI_DIGEST)" || { echo "FWD_CI_DIGEST is required" >&2; exit 2; }
 	@set -eu; \
-	test "sha256:$$(shasum -a 256 "$(MPRLAB_GATEWAY_CI_ARCHIVE)" | cut -d ' ' -f 1)" = "$(MPRLAB_GATEWAY_CI_DIGEST)" || { echo "Gateway archive checksum mismatch" >&2; exit 2; }; \
+	test "sha256:$$(shasum -a 256 "$(FWD_CI_ARCHIVE)" | cut -d ' ' -f 1)" = "$(FWD_CI_DIGEST)" || { echo "Gateway archive checksum mismatch" >&2; exit 2; }; \
 	ci_platform="$$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')"; \
 	ci_image="$$(docker build --platform "$$ci_platform" -q -f tests/music/Dockerfile.ci .)"; \
 	mkdir -p output/playwright/linux; \
 	ci_status=0; \
 	docker run --rm --init --platform "$$ci_platform" --shm-size=1g \
-		--env MPRLAB_GATEWAY_CI_VERSION="$(MPRLAB_GATEWAY_CI_VERSION)" \
-		--mount "type=bind,src=$(abspath $(MPRLAB_GATEWAY_CI_ARCHIVE)),dst=/gateway-runtime.tar.gz,readonly" \
+		--env FWD_VERSION="$(FWD_VERSION)" \
+		--mount "type=bind,src=$(abspath $(FWD_CI_ARCHIVE)),dst=/gateway-runtime.tar.gz,readonly" \
 		--mount "type=bind,src=$(CURDIR)/output/playwright/linux,dst=/workspace/output/playwright" \
 		"$$ci_image" bash tests/music/run-ci.sh "$(MUSIC_CI_TARGET)" || ci_status=$$?; \
 	docker run --rm --platform "$$ci_platform" \
@@ -170,18 +173,18 @@ pages-build:
 loopaware-site-id-test:
 	@./tests/loopaware_site_id_test.sh
 
-MPRLAB_GATEWAY_EXECUTABLE ?= mprlab-gateway
+FWD_EXECUTABLE ?= fwd
 
 .PHONY: release publish deploy
 
 release publish deploy:
 	@application_root="$$(git rev-parse --show-toplevel)"; \
-	if ! command -v "$(MPRLAB_GATEWAY_EXECUTABLE)" >/dev/null 2>&1; then \
+	if ! command -v "$(FWD_EXECUTABLE)" >/dev/null 2>&1; then \
 		printf 'Gateway runtime is unavailable: %s. Install a released runtime and add its command directory to PATH.\n' \
-			"$(MPRLAB_GATEWAY_EXECUTABLE)" >&2; \
+			"$(FWD_EXECUTABLE)" >&2; \
 		exit 2; \
 	fi; \
-	exec "$(MPRLAB_GATEWAY_EXECUTABLE)" "app-$@" --app-root "$${application_root}"
+	exec "$(FWD_EXECUTABLE)" "$@" --app-root "$${application_root}"
 
 .PHONY: site-contract-test site-browser-test contracts-generate
 site-contract-test:

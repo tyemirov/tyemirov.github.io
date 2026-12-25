@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { get } from "node:https";
 import { assertReleaseArtifacts, serviceImages } from "./release-contract.mjs";
 
-const application = "/selected-app", gateway = "/mprlab-gateway", evidence = "/evidence";
+const application = "/selected-app", gateway = "/fwd", evidence = "/evidence";
 function run(program, args, cwd = application, options = {}) {
   const result = spawnSync(program, args, { cwd, encoding: "utf8", timeout: 300000, maxBuffer: 16000000, ...options });
   if (program === "make") writeFileSync(join(evidence, "publication-current.log"), result.stdout + result.stderr);
